@@ -2,7 +2,7 @@
 
 `crystallography:anthracite`
 
-> 個別ページのフォーマットは未定です。ひとまずJSONの値をそのまま保持しています（詳細フォーマットは [Raw-Copper](Raw-Copper) を参照して後日揃える予定）。
+## 基本ステータス
 
 | 項目 | 値 |
 |---|---|
@@ -16,4 +16,18 @@
 | crack_result | minecraft:coal ×1 |
 | color | #2A2A2E |
 
-[← Crystals 一覧に戻る](Crystals)
+## 特徴
+
+- カテゴリ「stone (石)」: 同じカテゴリの結晶をツールにもう1つ組み合わせるとセット効果 — 水晶・結晶のセット効果にカウントできる（設計上の想定効果。現状のコード実装ではまだ有効化されていません）
+- **鉱炉**：採掘時に製錬（特性 (traits) による想定効果。現状のコード実装ではまだ有効化されていません）
+- ラピダリーアンビルで割ると minecraft:coal ×1 を入手できる。
+
+## 入手方法
+
+- 石炭鉱石を採掘。
+
+## 関連
+
+- [Redstone](Redstone)
+- [Glowstone](Glowstone)
+- [Obsidian](Obsidian)

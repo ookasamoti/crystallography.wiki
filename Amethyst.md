@@ -2,7 +2,7 @@
 
 `crystallography:amethyst`
 
-> 個別ページのフォーマットは未定です。ひとまずJSONの値をそのまま保持しています（詳細フォーマットは [Raw-Copper](Raw-Copper) を参照して後日揃える予定）。
+## 基本ステータス
 
 | 項目 | 値 |
 |---|---|
@@ -16,4 +16,17 @@
 | crack_result | minecraft:amethyst_shard ×1 |
 | color | #A472D6 |
 
-[← Crystals 一覧に戻る](Crystals)
+## 特徴
+
+- カテゴリ「quartz (水晶)」: 同じカテゴリの結晶をツールにもう1つ組み合わせるとセット効果 — 攻撃力計算に1.2倍の補正（設計上の想定効果。現状のコード実装ではまだ有効化されていません）
+- **共振**：採掘時、周囲の同系統のブロックにソナーをリレーする（特性 (traits) による想定効果。現状のコード実装ではまだ有効化されていません）
+- ラピダリーアンビルで割ると minecraft:amethyst_shard ×1 を入手できる。
+
+## 入手方法
+
+- アメジストブロックを採掘。
+
+## 関連
+
+- [Nether-Quartz](Nether-Quartz)
+- [Wither-Rose-Quartz](Wither-Rose-Quartz)
