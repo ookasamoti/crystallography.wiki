@@ -47,9 +47,9 @@ stats JSON の例：
 
 | name | category | cut | carat | clarity | tier |
 |---|---|---|---|---|---|
-| [銅鉱石](Raw-Copper)<br>`raw_copper` | metal, copper, raw_ore | 0 | 2.1 | 1.5 | 1 |
-| [鉄鉱石](Raw-Iron)<br>`raw_iron` | metal, iron, raw_ore | 0 | 3.2 | 1.8 | 1 |
-| [金鉱石](Raw-Gold)<br>`raw_gold` | metal, gold, raw_ore | 0 | 2.3 | 1.6 | 1 |
+| [銅鉱石](Raw-Copper)<br>`raw_copper` | metal, copper, raw_ore | 0 | 2.1 | 4 | 1 |
+| [鉄鉱石](Raw-Iron)<br>`raw_iron` | metal, iron, raw_ore | 0 | 3.2 | 5 | 1 |
+| [金鉱石](Raw-Gold)<br>`raw_gold` | metal, gold, raw_ore | 0 | 2.3 | 10 | 1 |
 | [黄銅鉱](Chalcopyrite)<br>`chalcopyrite` | metal | 0.33 - 0.4 | 4 - 8 | 5 - 6 | 1 |
 | [磁鉄鉱](Magnetite)<br>`magnetite` | metal | 0.67 - 0.8 | 5 - 9 | 6 - 7.2 | 2 |
 | [黄鉄鉱](Pyrite)<br>`pyrite` | metal | 0.67 - 0.8 | 7 - 11 | 6 - 7.2 | 2 |
