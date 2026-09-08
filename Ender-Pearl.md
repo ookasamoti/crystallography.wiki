@@ -8,7 +8,7 @@
 |---|---|
 | tier | 1 |
 | hardness | 128 |
-| cut | 0.67 - 0.8 |
+| cut | 0.3 - 0.7 |
 | carat | 6 - 10 |
 | clarity | 5 - 6 |
 | category | pearl |

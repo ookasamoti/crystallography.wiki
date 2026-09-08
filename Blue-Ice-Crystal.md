@@ -8,7 +8,7 @@
 |---|---|
 | tier | 0 |
 | hardness | 64 |
-| cut | 0.33 - 0.4 |
+| cut | 0.4 - 0.7 |
 | carat | 5 - 9 |
 | clarity | 4 - 4.8 |
 | category | crystal |

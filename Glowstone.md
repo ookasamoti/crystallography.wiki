@@ -8,7 +8,7 @@
 |---|---|
 | tier | 1 |
 | hardness | 32 |
-| cut | 0.33 - 0.4 |
+| cut | 0.2 - 0.6 |
 | carat | 5 - 9 |
 | clarity | 7 - 8.4 |
 | category | stone |

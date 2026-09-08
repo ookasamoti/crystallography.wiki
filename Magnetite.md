@@ -8,7 +8,7 @@
 |---|---|
 | tier | 2 |
 | hardness | 128 |
-| cut | 0.67 - 0.8 |
+| cut | 0.6 - 0.8 |
 | carat | 5 - 9 |
 | clarity | 6 - 7.2 |
 | category | metal |

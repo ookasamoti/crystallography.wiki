@@ -8,7 +8,7 @@
 |---|---|
 | tier | 4 |
 | hardness | 512 |
-| cut | 1 - 1.2 |
+| cut | 1.1 - 1.3 |
 | carat | 8 - 12 |
 | clarity | 8 - 9.6 |
 | category | jewel |

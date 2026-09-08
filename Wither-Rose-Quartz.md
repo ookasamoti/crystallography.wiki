@@ -8,7 +8,7 @@
 |---|---|
 | tier | 4 |
 | hardness | 512 |
-| cut | 1.33 - 1.6 |
+| cut | 1.3 - 1.6 |
 | carat | 9 - 13 |
 | clarity | 10 - 12 |
 | category | quartz |
