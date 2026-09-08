@@ -45,38 +45,40 @@ stats JSON の例：
 
 ## 結晶一覧
 
-| name(japanese) | name(english) | get from | mining level | durability | speed | damage | max enchantment | category | ability | crack_result | color |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| 黄銅鉱 | Chalcopyrite<br>chalcopyrite | 銅鉱石 | 1.0 | 64 | 5.0F | 1.0F | 8 | metal(金属) | 伝導<br>火系エンチャントに補正 | 銅の原石 | C7A24A |
-| 磁鉄鉱 | Magnetite<br>magnetite | 鉄鉱石 | 2.0 | 128 | 6.0F | 2.0F | 9 | metal(金属) | 磁力 | 鉄の原石 | 4C4C55 |
-| 黄鉄鉱 | Pyrite<br>pyrite | 鉄鉱石 | 2.0 | 128 | 6.0F | 2.0F | 11 | metal(金属) | 愚者の黄金<br>幸運+2の効果を固定で持たされる | 鉄の原石 | CDAE3B |
-| 石炭 | Anthracite<br>anthracite | 石炭鉱石 | 0.0 | 16 | 4.0F | 0.0F | 8 | stone(石) | 鉱炉<br>採掘時に製錬 | 石炭 | 2A2A2E |
-| 金 | Gold<br>gold | 金鉱石 | 0.0 | 16 | 12.0F | 0.0F | 13 | metal(金属) | 黄金<br>幸運に補正 | 金の原石 | F6CF3B |
-| ブルートゴールド | Brute Gold<br>brute_gold | ピグリンブルートからドロップ | 0.0 | 256 | 12.0F | 3.0F | 13 | metal(金属) | 黄金<br>幸運に補正<br><br>蛮族(bandit)<br>斧の攻撃力に補正 | 金の原石*5 | C98A2E |
-| 青氷結晶 | Blue Ice Crystal<br>blue_ice_crystal | 青氷 | 0.0 | 64 | 4.0F | 1.0F | 9 | crystal(結晶) | 凍氷<br>採掘時、周囲の水を凍らせる | 青色の染料 | 8FD3FF |
-| プリズマリンクリスタル | Prismarine Crystal<br>prismarine_crystal | エルダーガーディアンからドロップ | 2.0 | 256 | 5.0F | 2.0F | 11 | crystal(結晶) | 水中での採掘速度が上がる | プリズマリンクリスタル<br>プリズマリンシャード | 57C7B8 |
-| レッドストーン | Redstone<br>redstone | レッドストーン鉱石 | 2.0 | 128 | 6.0F | 2.0F | 11 | stone(石) | ポーション効果の時間延長 | レッドストーンダスト | D32F2F |
-| ラピスラズリ | Lapis Lazuli<br>lapis_lazuli | ラピスラズリ鉱石 | 1.0 | 64 | 5.0F | 1.0F | 12(abilityにより14) | jewel(宝石) | ワード<br>エンチャント上限レベル合計数+2 | ラピスラズリ | 2A52BE |
-| アメジスト | Amethyst<br>amethyst | アメジストブロック | 1.0 | 64 | 4.0F | 0.0F | 11 | quartz(水晶) | 共振<br>採掘時、周囲の同系統のブロックにソナーをリレーする | アメジスト | A472D6 |
-| ダイヤモンド | Diamond<br>diamond | ダイヤモンド鉱石 | 3.0 | 512 | 8.0F | 3.0F | 12 | jewel(宝石) | ダイヤモンド<br>耐久力に補正<br><br>純粋<br>純度に1.2倍の補正 | ダイヤモンド | B9F2FF |
-| ピンクダイヤモンド | Pink Diamond<br>pink_diamond | ダイヤモンド鉱石 | 3.0 | 512 | 8.0F | 3.0F | 12 | jewel(宝石) | ダイヤモンド<br>耐久力に補正<br><br>ピンキー<br>エンチャント上限レベル合計数+1 | ダイヤモンド | FF74E9 |
-| ブラックダイヤモンド | Black Diamond<br>black_diamond | 深層ダイヤモンド鉱石 | 4.0 | 512 | 8.0F | 3.0F | 12 | jewel(宝石) | ダイヤモンド<br>耐久力に補正<br><br>ボルツ<br>耐久力エンチャントに+1の補正 | ダイヤモンド | 2B2A33 |
-| エメラルド | Emerald<br>emerald | エメラルド鉱石 | 3.0 | 512 | 8.0F | 3.0F | 12 | jewel(宝石) | 秩序<br>ピリジャー特攻に補正 | エメラルド | 1FA85B |
-| トラピッチェエメラルド | Trapiche Emerald<br>trapiche_emerald | 深層エメラルド鉱石 | 3.0 | 512 | 8.0F | 3.0F | 12 | jewel(宝石) | 霊亀<br>水系エンチャントに補正 | — | 1C8A4E |
-| ネザークォーツ | Nether Quartz<br>nether_quartz | ネザークォーツ | 2.0 | 128 | 6.0F | 3.0F | 10 | quartz(水晶) | 鋭利<br>攻撃力エンチャントに補正 | ネザークォーツ | E8DCCB |
-| グロウストーン | Glowstone<br>glowstone | グロウストーン | 1.0 | 32 | 7.0F | 1.0F | 9 | stone(石) | ポーション効果の段階を強化 | — | FFD34D |
-| ウィザーローズクォーツ | Wither Rose Quartz<br>wither_rose_quartz | ウィザーからドロップ | 4.0 | 512 | 10.0F | 4.0F | 13 | quartz(水晶) | 鋭利<br>攻撃力エンチャントに補正<br><br>ウィザー<br>ヒット時にウィザー状態を付与 | — | 3B2F36 |
-| ブレイズクリスタル | Blaze Crystal<br>blaze_crystal | ブレイズロッド | 2.0 | 128 | 7.0F | 2.0F | 9 | crystal(結晶) | ブレイジング<br>延焼時間が1.5倍に | ブレイズパウダー*5 | FF9A1F |
-| ブリーズクリスタル | Breeze Crystal<br>breeze_crystal | ブリーズロッド | 2.0 | 128 | 7.0F | 2.0F | 9 | crystal(結晶) | ブリージング<br>ノックバックが二倍に | — | B6F0D6 |
-| エンドクリスタル | End Crystal<br>end_crystal | エンダードラゴンを回復中のエンドクリスタルを破壊によりドロップ | 3.0 | 256 | 9.0F | 2.0F | 10 | crystal(結晶) | 攻撃ヒット時に回復する | エンドクリスタル | E173C9 |
-| エンダーパール | Ender Pearl<br>ender_pearl | エンダーパール | 1.0 | 128 | 5.0F | 2.0F | 10 | pearl(真珠) | 遠距離攻撃がヒットした敵と位置を入れ替える | — | 19A38C |
-| シュルカーパール | Shulker Pearl<br>shulker_pearl | シュルカーからドロップ | 2.0 | 512 | 7.0F | 2.0F | 13 | pearl(真珠) | フロート<br>ヒット時浮遊効果を付与<br>遠距離攻撃が重力で落ちない | — | C7A9D6 |
-| オウムガイの真珠 | nautilus_pearl | *(未定)* | | | | | | | | | |
-| 黒曜石 | Obsidian<br>obsidian | 黒曜石 | 4.0 | 1024 | 8.0F | 3.0F | 9 | stone(石) | 鋭利<br>攻撃力エンチャントに補正 | — | 1E1726 |
-| 黒曜石の涙 | Obsidian Tear<br>obsidian_tear | 泣く黒曜石 | 4.0 | 1024 | 8.0F | 3.0F | 11 | stone(石) | 黒曜石・エンダーチェストの採掘速度に二倍の補正 | — | 6A4BB5 |
-| 振管石(ソナーシャード) | Sonar Shard<br>sonar_shard | ウォーデンからドロップ | 4.0 | 1024 | 11.0F | 4.0F | 13 | stone(石) | 共振<br>採掘時、周囲の同系統のブロックにソナーをリレーする<br><br>振撃<br>アーマー貫通ダメージ | — | 18BBC4 |
-| トライコア | Trident Core<br>trident_core | トライデント | 3.0 | 512 | 8.0F | 3.0F | 14 | pearl(真珠) | 槍に組み込むとトライデントに | — | 3FA8A0 |
-| ヘビーコア | Heavy Core<br>heavy_core | ヘビーコア | 4.0 | 1024 | 8.0F | 4.0F | 14 | pearl(真珠) | ツルハシに組み込むとメイスに | — | B8BBC4 |
+| name | category | cut | carat | clarity | tier |
+|---|---|---|---|---|---|
+| [銅鉱石](Raw-Copper)<br>`raw_copper` | metal, copper, raw_ore | 0 | 2.1 | 1.5 | 1 |
+| [鉄鉱石](Raw-Iron)<br>`raw_iron` | metal, iron, raw_ore | 0 | 3.2 | 1.8 | 1 |
+| [金鉱石](Raw-Gold)<br>`raw_gold` | metal, gold, raw_ore | 0 | 2.3 | 1.6 | 1 |
+| [黄銅鉱](Chalcopyrite)<br>`chalcopyrite` | metal | 0.33 - 0.4 | 4 - 8 | 5 - 6 | 1 |
+| [磁鉄鉱](Magnetite)<br>`magnetite` | metal | 0.67 - 0.8 | 5 - 9 | 6 - 7.2 | 2 |
+| [黄鉄鉱](Pyrite)<br>`pyrite` | metal | 0.67 - 0.8 | 7 - 11 | 6 - 7.2 | 2 |
+| [石炭](Anthracite)<br>`anthracite` | stone | 0 | 4 - 8 | 4 - 4.8 | 0 |
+| [金](Gold)<br>`gold` | metal | 0 | 9 - 13 | 12 - 14.4 | 0 |
+| [ブルートゴールド](Brute-Gold)<br>`brute_gold` | metal | 1 - 1.2 | 9 - 13 | 12 - 14.4 | 0 |
+| [青氷結晶](Blue-Ice-Crystal)<br>`blue_ice_crystal` | crystal | 0.33 - 0.4 | 5 - 9 | 4 - 4.8 | 0 |
+| [プリズマリンクリスタル](Prismarine-Crystal)<br>`prismarine_crystal` | crystal | 0.67 - 0.8 | 7 - 11 | 5 - 6 | 2 |
+| [レッドストーン](Redstone)<br>`redstone` | stone | 0.67 - 0.8 | 7 - 11 | 6 - 7.2 | 2 |
+| [ラピスラズリ](Lapis-Lazuli)<br>`lapis_lazuli` | jewel | 0.33 - 0.4 | 8 - 12 | 5 - 6 | 1 |
+| [アメジスト](Amethyst)<br>`amethyst` | quartz | 0 | 7 - 11 | 4 - 4.8 | 1 |
+| [ダイヤモンド](Diamond)<br>`diamond` | jewel | 1 - 1.2 | 8 - 12 | 8 - 9.6 | 3 |
+| [ピンクダイヤモンド](Pink-Diamond)<br>`pink_diamond` | jewel | 1 - 1.2 | 8 - 12 | 8 - 9.6 | 3 |
+| [ブラックダイヤモンド](Black-Diamond)<br>`black_diamond` | jewel | 1 - 1.2 | 8 - 12 | 8 - 9.6 | 4 |
+| [エメラルド](Emerald)<br>`emerald` | jewel | 1 - 1.2 | 8 - 12 | 8 - 9.6 | 3 |
+| [トラピッチェエメラルド](Trapiche-Emerald)<br>`trapiche_emerald` | jewel | 1 - 1.2 | 8 - 12 | 8 - 9.6 | 3 |
+| [ネザークォーツ](Nether-Quartz)<br>`nether_quartz` | quartz | 1 - 1.2 | 6 - 10 | 6 - 7.2 | 2 |
+| [グロウストーン](Glowstone)<br>`glowstone` | stone | 0.33 - 0.4 | 5 - 9 | 7 - 8.4 | 1 |
+| [ウィザーローズクォーツ](Wither-Rose-Quartz)<br>`wither_rose_quartz` | quartz | 1.33 - 1.6 | 9 - 13 | 10 - 12 | 4 |
+| [ブレイズクリスタル](Blaze-Crystal)<br>`blaze_crystal` | crystal | 0.67 - 0.8 | 5 - 9 | 7 - 8.4 | 2 |
+| [ブリーズクリスタル](Breeze-Crystal)<br>`breeze_crystal` | crystal | 0.67 - 0.8 | 5 - 9 | 7 - 8.4 | 2 |
+| [エンドクリスタル](End-Crystal)<br>`end_crystal` | crystal | 0.67 - 0.8 | 6 - 10 | 9 - 10.8 | 3 |
+| [エンダーパール](Ender-Pearl)<br>`ender_pearl` | pearl | 0.67 - 0.8 | 6 - 10 | 5 - 6 | 1 |
+| [シュルカーパール](Shulker-Pearl)<br>`shulker_pearl` | pearl | 0.67 - 0.8 | 9 - 13 | 7 - 8.4 | 2 |
+| [黒曜石](Obsidian)<br>`obsidian` | stone | 1 - 1.2 | 5 - 9 | 8 - 9.6 | 4 |
+| [黒曜石の涙](Obsidian-Tear)<br>`obsidian_tear` | stone | 1 - 1.2 | 7 - 11 | 8 - 9.6 | 4 |
+| [振管石(ソナーシャード)](Sonar-Shard)<br>`sonar_shard` | stone | 1.33 - 1.6 | 9 - 13 | 11 - 13.2 | 4 |
+| [トライコア](Trident-Core)<br>`trident_core` | pearl | 1 - 1.2 | 10 - 14 | 8 - 9.6 | 3 |
+| [ヘビーコア](Heavy-Core)<br>`heavy_core` | pearl | 1.33 - 1.6 | 10 - 14 | 8 - 9.6 | 4 |
 
 ## カテゴリ（セット効果）
 
