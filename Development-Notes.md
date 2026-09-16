@@ -5,10 +5,22 @@
 
 ## アーキテクチャ概要
 
-- **ツールベース (`ToolRod` / `ToolWand`)**：`ToolLoadout`（form + 結晶3枠 + stats + 耐久値）を複数保持する。アクティブなロードアウトの stats/耐久値/モデルをアイテムスタックへ都度反映する（`ToolBase#applyComputedStats`）。
-- **結晶インベントリ**：各ツールベースは、内部に NBT（`CUSTOM_DATA`）で保持する結晶インベントリ（`ToolInventory`）を持つ。tier ごとに容量が固定（6/9/12）。
-- **宝飾台 (Jewelry Table)**：円形ダイヤルUI（CENTER / TOOLS / CRYSTALS / REGISTRIES の4リング）で、フォーム選択 → 結晶3個選択 → 登録、という流れを行う。UI状態は `EMPTY / EDIT_CRYSTALS / FORM_SELECTED` の3状態で管理。
-- **宝石彫刻台 (Lapidary Anvil)**：鉱石ブロック→結晶（crackOre）、結晶→クラック結果アイテム（crackGems）を行う。
+- **ツールベース (`ToolRod` / `ToolWand`)**：`ToolLoadout`（form + 結晶3枠 + stats + 耐久値）を複数保持する。アクティブなロードアウトの stats/耐久値/モデルをアイテムスタックへ都度反映する（`CrystalToolLogic#applyComputedStats`。共通ロジックは `ToolBase` から `CrystalToolLogic` へ切り出し済み、詳細は後述の「フォームの実体化」参照）。
+- **結晶インベントリ**：各ツールベース（およびアミュレット）は、内部に NBT（`CUSTOM_DATA`）で保持する結晶インベントリ（`ToolInventory`）を持つ。ツールは tier ごとに容量が固定（6/9/12）、アミュレットは全部位固定3。
+- **宝飾台 (Jewelry Table)**：円形ダイヤルUI（CENTER / TOOLS / CRYSTALS / REGISTRIES の4リング）で、フォーム選択 → 結晶3個選択 → 登録、という流れを行う。UI状態は `EMPTY / EDIT_CRYSTALS / FORM_SELECTED / AMULET` の4状態で管理（`AMULET` は後述のアミュレット防具専用）。
+- **宝石彫刻台 (Lapidary Anvil)**：鉱石ブロック→結晶（crackOre）、結晶→クラック結果アイテム（crackGems）、シジル+結晶→結晶へのシジル付与（attachSigil）を行う。
+
+## フォームの実体化（Item クラス分割）
+
+初期実装ではロードアウトのフォームは `ToolRod`/`ToolWand` という2つの共有 Item クラスの上に成分（DataComponent）としてのみ存在し、`stack.is(ItemTags.PICKAXES)` のようなタグ判定が常に偽になる、弓/盾/トライデント等の「右クリック長押し」系ステートマシンをバニラのクラスから毎回手動移植しないと再現できない、という問題があった。
+
+これを解消するため、**フォームごとに専用の登録済み Item クラス**（`common/item/tool/form/Crystal*.java`、14クラス）を用意し、アクティブなフォームが変わるたびに持ち手の `ItemStack` を新しい Item のインスタンスへ差し替える（`CrystalToolLogic.retarget`：`new ItemStack(newItem.builtInRegistryHolder(), count, componentsPatch)` で耐久値・結晶インベントリ等のスタック側データはそのまま引き継ぐ）方式に統一した。
+
+- 実クラスが存在しないフォーム（ピッケル・長剣・スピア）は素の `Item` を継承
+- それ以外は本物の vanilla クラスを継承：`CrystalAxe extends AxeItem`、`CrystalHoe extends HoeItem`、`CrystalShovel extends ShovelItem`、`CrystalMace extends MaceItem`、`CrystalBow extends BowItem`、`CrystalCrossbow extends CrossbowItem`、`CrystalShield extends ShieldItem`、`CrystalFishingRod extends FishingRodItem`、`CrystalSpyglass extends SpyglassItem`、`CrystalTrident extends TridentItem`、`CrystalShears extends ShearsItem`（設計doc上の「短剣」枠はハサミに変更）
+- 各クラスは `isUnusable()`（破損／結晶欠落中）ガードを追加した上で、実際の挙動は必ず `super` へ委譲する。これにより弓/ボウガンの引き絞り、盾のガード、望遠鏡のズーム、トライデント/メイスの投擲・スマッシュ等が、バニラクラスの `use`/`releaseUsing` 実装からそのまま手に入る（データ上のフラグだけでは動かず、これらのメソッド実装自体が必要だった）
+- 宝飾台での登録・`ToolCycleC2S`（ホットキー＋ホイールでの切り替え）の両方が、この retarget を経由するよう書き換え済み
+- `instanceof ToolBase` 等の判定は、共通マーカーインターフェース `ICrystalTool`（`getTier()`/`getKind()`）ベースに統一した
 
 ## 耐久値システム
 
@@ -54,6 +66,37 @@
 
 いずれも NeoForge の `ItemAbility` / `getToolModifiedState` の仕組みに乗せて実装している。
 
+## シジルシステム
+
+エンチャント本のエンチャントを1つずつ「シジル」という紙アイテムへ分解し（`SigilFromBookRecipe`）、宝石彫刻台で結晶と合成して結晶へ付与する（`LapidaryAnvilOperations#attachSigil`）。定義（コスト・効果）は `data/crystallography/sigil/*.json` を `SigilReloader` が読み込み `SigilRegistry` に登録するデータ駆動方式。プレイヤー向けの効果一覧・実装状況（✅/⚠️/❌）は [Crystals#シジル](Crystals#シジル) を参照。
+
+付与コストは結晶の `carat` から消費される（`SigilRegistry.Definition#cost`、既存付与分の合計 + 新規コスト が carat 以下でないと付与不可）。実際の効果は種類によって適用箇所が異なる：
+
+- **無条件加算**（剛力の攻撃力+3等）：`CrystalToolLogic#buildStats` の結晶合計計算に `sigilAtkBonus` として合算
+- **条件付き加算・命中時効果**（浄化＝アンデッド特攻、凍結＝鈍化付与等）：ダメージ確定前の `LivingIncomingDamageEvent` を購読する `SigilCombatHooks` でのみ正しく実装できる（`hurtEnemy` は既にダメージ確定後のフックのため間に合わない）
+- **本物の vanilla エンチャント付与**（招雷・忠誠・無限・重撃・突進等、vanilla 側アイテムクラスが内部でエンチャント成分を直接見て挙動を切り替える「能力ゲート」系）：`CrystalToolLogic#applyGrantedEnchantments` が結晶に付与された全シジルの `grants` をフォーム一致で集計し、レベルは同一エンチャントなら最大値を採用して `DataComponents.ENCHANTMENTS` へ丸ごと反映する。この mod のツールは vanilla のエンチャント台に対応していない（enchantable 未設定）ため、プレイヤーが独自に付けた本物のエンチャントとの衝突は起こらず、常に総入れ替えでよい
+
+## アミュレット（防具）
+
+頭/胴/脚/足の4部位からなる防具。`ToolBase` 系とは独立した `AmuletItem implements IAmuletItem`（素の `Item`、`DataComponents.EQUIPPABLE` で防具スロットを指定。`ArmorItem` は継承していない）。プレイヤー向けの機能概要は [Amulets](Amulets) を参照。
+
+### レンダリング
+
+各部位のモデル（`AmuletHeadModel` 等、BlockBench エクスポートを手動移植）は、頭/胴/胴/右足にそれぞれ追従する（脚は胴、足は右足。足は左足側にも結晶を伴わない装飾鎖を持つ）。3個の結晶ソケットをそれぞれ独立した色で塗り分ける必要があるが、ここで2つの罠を踏んだ：
+
+1. **モデルインスタンスの使い回し不可**：同一モデルインスタンスの `visible` を切り替えながら複数回 `submitModel` すると、`submitModel` は描画を遅延させるだけで `visible` は後段の描画時に読まれるため、全ての遅延描画が「最後に設定した状態」で描画されてしまう。→ 部位ごとに **3個の専用モデルインスタンス**（各インスタンスは特定の結晶スロットのキューブだけ `visible=true` に固定）を一度だけ作って使い回す方式に変更。
+2. **`RenderLivingEvent.Post` は姿勢が巻き戻された後に発火する**：`LivingEntityRenderer#submit` は `poseStack.popPose()` した後に `RenderLivingEvent.Post` を発火するため、ここで読める `poseStack` は体の回転（`setupRotations`）が既に巻き戻されており、結晶の位置・向きがおかしくなる（通常の防具レイヤーはこの pop より前、レイヤーリストのループ内で描画されるため正しく動く）。→ `RenderLivingEvent.Post` を使うのをやめ、`EntityRenderersEvent.AddLayers` で `RenderLayer` （`AmuletCrystalLayer`）を防具レイヤーと同じリストに登録することで解決した。
+
+インベントリアイコンの着色は、ツール側の `CrystalTintSource` パターン（`item/<name>.json` の `tints` 配列 + レイヤー別テクスチャ）をそのまま流用した `AmuletCrystalTintSource` で実現している。
+
+### 装備効果
+
+`AmuletStatLogic`（`CrystalToolLogic` の防具版）が、宝飾台で結晶構成が変わるたびに防御力/靭性/ノックバック耐性/移動速度を再計算し `DataComponents.ATTRIBUTE_MODIFIERS` に反映する。計算式は [Amulets](Amulets#装備効果) を参照。ツール側と違い、単一属性を2つのmodifierに分けて表示するような特殊なツールチップ処理は不要（vanilla標準の装備ツールチップ表示がそのまま正しく機能する）。
+
+### JewelryTable 側の対応
+
+アミュレットには form/loadout/reconcile の概念が無いため、`ICrystalTool` 用の複雑なリング構成をバイパスする専用の `UiState.AMULET` を追加した。CENTER（防具本体）と CRYSTALS（3枠）のみを INTERACTIVE 表示し、`ToolInventory` への読み書きだけを行う。
+
 ## JewelryTable の REGISTRIES 管理機能
 
 初期状態で登録済みの REGISTRIES 枠を選択すると、その内容（フォーム＋結晶）を編集モードへ読み込める。編集中は：
@@ -75,9 +118,11 @@
 
 ## 既知の制限・未実装の機能
 
-- 弓・ボウガン・釣り竿・盾・トライデントの投擲など、右クリック長押しを伴う専用の使用アクションは未実装（データ上のフラグを立てるだけでは機能せず、`use`/`releaseUsing` 等の実装が別途必要なため）
 - スパナ（ブロック回転）フォームは未実装
 - 結晶化槽・液晶・結晶ランタンは構想段階で、コードは一切存在しない
 - 強化システム（使用に応じて性能が min → max へ伸びる仕組み）は設計のみで未実装
-- カテゴリごとのセット効果、traits（特性）の実挙動は未実装
+- カテゴリごとのセット効果（[Crystals](Crystals) 参照）、traits（特性）の実挙動は未実装。`category` は現状 `raw_ore` 判定にしか使われておらず、`traits` はどこからも参照されていない
 - UIでのツール切り替え手段は「ホットキー＋ホイールスクロール」のみ実装済み。ラジアルメニュー展開や、注視ブロックに応じた自動切り替えは未実装
+- アミュレット（防具）にサバイバル用のクラフトレシピが無く、現状クリエイティブタブからしか入手できない
+- 剣の薙ぎ払い（sweep）攻撃自体はバニラの `canPerformAction` 経路で既に動作しているが、設計doc上の「短剣＋剣の連撃」はKNIFEフォームがハサミ(`CrystalShears`)に置き換わったため実質的に構想が消滅しており、未実装のまま
+- 一部シジル（水棲・緩衝・硬化・爬行・蒼炎のブーツ部分等）は防具に結晶を組み込むソケット機構が無かったため対応外だったが、アミュレットの実装により技術的には可能になった。ただしシジル側の対応付け（`SigilRegistry`/`SigilCombatHooks` をアミュレットの結晶にも適用する等）はまだ行われていない
