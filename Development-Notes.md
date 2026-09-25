@@ -75,6 +75,12 @@
 - **無条件加算**（剛力の攻撃力+3等）：`CrystalToolLogic#buildStats` の結晶合計計算に `sigilAtkBonus` として合算
 - **条件付き加算・命中時効果**（浄化＝アンデッド特攻、凍結＝鈍化付与等）：ダメージ確定前の `LivingIncomingDamageEvent` を購読する `SigilCombatHooks` でのみ正しく実装できる（`hurtEnemy` は既にダメージ確定後のフックのため間に合わない）
 - **本物の vanilla エンチャント付与**（招雷・忠誠・無限・重撃・突進等、vanilla 側アイテムクラスが内部でエンチャント成分を直接見て挙動を切り替える「能力ゲート」系）：`CrystalToolLogic#applyGrantedEnchantments` が結晶に付与された全シジルの `grants` をフォーム一致で集計し、レベルは同一エンチャントなら最大値を採用して `DataComponents.ENCHANTMENTS` へ丸ごと反映する。この mod のツールは vanilla のエンチャント台に対応していない（enchantable 未設定）ため、プレイヤーが独自に付けた本物のエンチャントとの衝突は起こらず、常に総入れ替えでよい
+- **アミュレット（防具）への vanilla エンチャント付与**（火炎耐性・氷渡り・飛び道具耐性・刺の鎧・水中採掘・ダメージ軽減・スニーク速度上昇）：`SigilRegistry.Definition#armorGrants`（`ArmorGrant(Optional<EquipmentSlot> slot, enchantment, level)`。`slot` が空なら防具4部位のどこに付与されていても発動）を `AmuletStatLogic#applyGrantedEnchantments` が集計し、ツール版と同じ仕組みで `DATA_COMPONENTS.ENCHANTMENTS` に反映する。呼び出しは `AmuletStatLogic#applyComputedStats` の末尾（結晶構成が変わるたびに再計算される既存の経路）から行うため、ツール側のような `ServerRegistryHolder` 経由の静的アクセスは不要（`applyComputedStats` が受け取る `HolderLookup.Provider` をそのまま使える）
+- **対応する vanilla エンチャントが存在しない常時効果**（水棲の水中呼吸）：`SigilRegistry.Definition#wornEffect`/`wornEffectSlot`/`wornEffectAmplifier` として持たせ、`AmuletStatLogic#applyWornEffects` を毎tick（`CrystalTraitTickHooks` から4部位ぶん）呼び出して、残り時間が一定以下になったら再付与するポーション効果として実現している
+- **バニラのマルチショット/無限は「弓専用」「クロスボウ専用」ではなかった**：`Enchantments.MULTISHOT`/`INFINITY` はどちらも `ItemTags.XXX_ENCHANTABLE` によるエンチャント**台**での適用制限があるだけで、実際の効果（`EnchantmentEffectComponents.PROJECTILE_COUNT`/`PROJECTILE_SPREAD`/`AMMO_USE`）は `BowItem`/`CrossbowItem` 共通の親クラス `ProjectileWeaponItem#draw`/`useAmmo` から汎用的に読まれる。テーブル経由のエンチャントではなく `DataComponents.ENCHANTMENTS` を直接書き換えるこの mod では台の制限は関係ないため、無限をクロスボウにも、マルチショットを弓にも問題なく付与できる。さらに `PROJECTILE_COUNT` はレベル比例（`AddValue(perLevel(2.0F))`、基本1本+レベル×2本）なので、vanilla では到達できない Lv2（矢5本）を直接付与するだけで実現できる（弓/クロスボウの `Flame` も同じ `PROJECTILE_SPAWNED` 系の汎用効果だが、こちらは `Ignite(constant(100.0F))` と着火秒数が固定でレベルに依存しないため、Lv2相当は別途カスタム実装が必要——下記参照）
+- **火炎シジルの弓/クロスボウ「Lv2」**：vanilla の Flame エンチャントは着火時間が固定100tickでレベルに関わらず変化しないため、レベルを上げても「延焼時間を延ばす」効果は得られない。そこで `CrystalTraitFireHooks`（blazing トレイトの延焼延長と同じ仕組み・同じ保留倍率アタッチメントを共用）に、フォームがBOW/CROSSBOWかつ結晶に flame シジルが付与されている場合の2倍延長を追加した
+- **蒼炎（wisp）のソウルフレイム**：`SigilRegistry.Definition#soulFlameIgniteSeconds` を持たせ、`SigilCombatHooks` の命中判定内で対象を着火（`igniteForSeconds`）しつつ `AttachmentTypeRegistry.SOUL_FIRE_IGNITED` を直接 true にする。以降の見た目（青い炎）・継続燃焼2倍ダメージは既存の `SoulFireIgnitionHooks` がブロック起源判定と同じ経路でそのまま処理する（着火元がブロックか武器かを区別しない設計だったため、素直に流用できた）
+- **加速（haste）弓の引き絞り速度**：vanilla に「引き絞り速度」を変えるエンチャント効果コンポーネントは無く、`BowItem#getPowerForTime` は static かつ `releaseUsing` 内で直接呼ばれる非分解の実装のため、`CrystalBow#releaseUsing` を丸ごとポートし、`timeHeld`（引き絞り経過tick）を haste シジルの付与数（=結晶1個につき+15%）に応じて水増ししてから `getPowerForTime` に渡す方式にした
 
 ## アミュレット（防具）
 
@@ -121,8 +127,8 @@
 - スパナ（ブロック回転）フォームは未実装
 - 結晶化槽・液晶・結晶ランタンは構想段階で、コードは一切存在しない
 - 強化システム（使用に応じて性能が min → max へ伸びる仕組み）は設計のみで未実装
-- カテゴリごとのセット効果（[Crystals](Crystals) 参照）、traits（特性）の実挙動は未実装。`category` は現状 `raw_ore` 判定にしか使われておらず、`traits` はどこからも参照されていない
+- カテゴリごとのセット効果（[Crystals](Crystals) 参照）は未実装。`category` は現状 `raw_ore` 判定にしか使われていない。traits（固有アビリティ）は `CrystalTraitLogic` 以下で実装済み（[Crystals#固有アビリティ-traits](Crystals) 参照）だが、resonance/swap の2つだけは安全な実装方法が無く未実装のまま
 - UIでのツール切り替え手段は「ホットキー＋ホイールスクロール」のみ実装済み。ラジアルメニュー展開や、注視ブロックに応じた自動切り替えは未実装
 - アミュレット（防具）にサバイバル用のクラフトレシピが無く、現状クリエイティブタブからしか入手できない
 - 剣の薙ぎ払い（sweep）攻撃自体はバニラの `canPerformAction` 経路で既に動作しているが、設計doc上の「短剣＋剣の連撃」はKNIFEフォームがハサミ(`CrystalShears`)に置き換わったため実質的に構想が消滅しており、未実装のまま
-- 一部シジル（水棲・緩衝・硬化・爬行・蒼炎のブーツ部分等）は防具に結晶を組み込むソケット機構が無かったため対応外だったが、アミュレットの実装により技術的には可能になった。ただしシジル側の対応付け（`SigilRegistry`/`SigilCombatHooks` をアミュレットの結晶にも適用する等）はまだ行われていない
+- 修繕(mending)シジルは、このmodの耐久値が独自管理のため未実装のまま（経験値取得を検知して独自耐久値に反映する専用フックが必要）
