@@ -81,6 +81,10 @@
 - **火炎シジルの弓/クロスボウ「Lv2」**：vanilla の Flame エンチャントは着火時間が固定100tickでレベルに関わらず変化しないため、レベルを上げても「延焼時間を延ばす」効果は得られない。そこで `CrystalTraitFireHooks`（blazing トレイトの延焼延長と同じ仕組み・同じ保留倍率アタッチメントを共用）に、フォームがBOW/CROSSBOWかつ結晶に flame シジルが付与されている場合の2倍延長を追加した
 - **蒼炎（wisp）のソウルフレイム**：`SigilRegistry.Definition#soulFlameIgniteSeconds` を持たせ、`SigilCombatHooks` の命中判定内で対象を着火（`igniteForSeconds`）しつつ `AttachmentTypeRegistry.SOUL_FIRE_IGNITED` を直接 true にする。以降の見た目（青い炎）・継続燃焼2倍ダメージは既存の `SoulFireIgnitionHooks` がブロック起源判定と同じ経路でそのまま処理する（着火元がブロックか武器かを区別しない設計だったため、素直に流用できた）
 - **加速（haste）弓の引き絞り速度**：vanilla に「引き絞り速度」を変えるエンチャント効果コンポーネントは無く、`BowItem#getPowerForTime` は static かつ `releaseUsing` 内で直接呼ばれる非分解の実装のため、`CrystalBow#releaseUsing` を丸ごとポートし、`timeHeld`（引き絞り経過tick）を haste シジルの付与数（=結晶1個につき+15%）に応じて水増ししてから `getPowerForTime` に渡す方式にした
+- **修繕（mending）**：この mod の耐久値は `ToolLoadout#currentDurability` でロードアウト単位に独自管理しており、`CrystalToolLogic#applyComputedStats` が呼ばれるたびに `stats.durability() - currentDurability` から `DataComponents.DAMAGE` を再計算・上書きしてしまう。一方バニラの Mending は経験値玉取得時（`ExperienceOrb#repairPlayerItems`）に `ItemStack#setDamageValue` で DAMAGE を直接減らすだけで、この mod の耐久管理を一切経由しない。何もしなければ次回の `applyComputedStats` でその場で元通りに上書きされ、修繕が機能しないように見えてしまう。
+  - 対策として `applyComputedStats` の冒頭に `reconcileExternalDamageChange` を追加：現在の DAMAGE が「currentDurability から計算される期待値」より減っていたら、その差分を「外部から回復された分」とみなし `updateActiveCurrentDurability` で currentDurability 側に反映してから通常の処理に進む。これにより「DAMAGE を直接書き換える系の外部要因」全般（今のところ Mending のみ）を、追加のイベントフックを増やさずに素の vanilla エンチャント付与（`grants`）だけで機能させられる。
+  - `PlayerXpEvent.PickupXp` を使って経験値玉取得自体を横取りする案も検討したが、この方式だと `ExperienceOrb` 側の非公開フィールド（`count`/`discard()`等）を伴う消費処理まるごと再実装が必要になり、割に合わないため採用しなかった。
+  - バニラの Mending は常にレベル1固定（マイナー引きがない）。設計docの「修繕(2)」表記はこの仕様と矛盾するため無視し、レベル1で付与している。
 
 ## アミュレット（防具）
 
@@ -131,4 +135,3 @@
 - UIでのツール切り替え手段は「ホットキー＋ホイールスクロール」のみ実装済み。ラジアルメニュー展開や、注視ブロックに応じた自動切り替えは未実装
 - アミュレット（防具）にサバイバル用のクラフトレシピが無く、現状クリエイティブタブからしか入手できない
 - 剣の薙ぎ払い（sweep）攻撃自体はバニラの `canPerformAction` 経路で既に動作しているが、設計doc上の「短剣＋剣の連撃」はKNIFEフォームがハサミ(`CrystalShears`)に置き換わったため実質的に構想が消滅しており、未実装のまま
-- 修繕(mending)シジルは、このmodの耐久値が独自管理のため未実装のまま（経験値取得を検知して独自耐久値に反映する専用フックが必要）
