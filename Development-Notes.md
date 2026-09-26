@@ -84,7 +84,7 @@
 - **修繕（mending）**：この mod の耐久値は `ToolLoadout#currentDurability` でロードアウト単位に独自管理しており、`CrystalToolLogic#applyComputedStats` が呼ばれるたびに `stats.durability() - currentDurability` から `DataComponents.DAMAGE` を再計算・上書きしてしまう。一方バニラの Mending は経験値玉取得時（`ExperienceOrb#repairPlayerItems`）に `ItemStack#setDamageValue` で DAMAGE を直接減らすだけで、この mod の耐久管理を一切経由しない。何もしなければ次回の `applyComputedStats` でその場で元通りに上書きされ、修繕が機能しないように見えてしまう。
   - 対策として `applyComputedStats` の冒頭に `reconcileExternalDamageChange` を追加：現在の DAMAGE が「currentDurability から計算される期待値」より減っていたら、その差分を「外部から回復された分」とみなし `updateActiveCurrentDurability` で currentDurability 側に反映してから通常の処理に進む。これにより「DAMAGE を直接書き換える系の外部要因」全般（今のところ Mending のみ）を、追加のイベントフックを増やさずに素の vanilla エンチャント付与（`grants`）だけで機能させられる。
   - `PlayerXpEvent.PickupXp` を使って経験値玉取得自体を横取りする案も検討したが、この方式だと `ExperienceOrb` 側の非公開フィールド（`count`/`discard()`等）を伴う消費処理まるごと再実装が必要になり、割に合わないため採用しなかった。
-  - バニラの Mending は常にレベル1固定（マイナー引きがない）。設計docの「修繕(2)」表記はこの仕様と矛盾するため無視し、レベル1で付与している。
+  - バニラの Mending エンチャント自体は常にレベル1固定（マイナー引きがない）。設計docの「修繕(2)」＝「同じ経験値でより多くの耐久値を回復できる」という趣旨は、本体エンチャントのレベルではなく NeoForge が公開している `IItemExtension#getXpRepairRatio(ItemStack)`（経験値→耐久回復の変換比率、デフォルト1.0=0.5経験値につき耐久1回復）で表現した：`CrystalToolLogic#getXpRepairRatio` が `stack` の `DataComponents.ENCHANTMENTS` に本物の Mending が含まれていれば比率を2倍にして返す。この判定は `applyGrantedEnchantments` が既に反映済みの結果を見るだけで、結晶インベントリを読み直す必要が無い（`getXpRepairRatio(ItemStack)` はそもそも `RegistryAccess` を受け取れないためこの方が都合が良い）。14種類のフォーム別Itemクラス全てと `ToolBase` に、他の共通ロジックと同じ1行委譲のoverrideとして追加している。
 
 ## アミュレット（防具）
 
@@ -126,12 +126,46 @@
   2. `RenderLivingEvent.Post`（バニラの炎提出より前に発火する）で、`FlameFeatureRenderer` と同じ頂点計算をバニラのソウルファイア(ブロック用)テクスチャ（`soul_fire_0`/`1.png`）を使って再現し提出する。これらのテクスチャは16×512(16×16フレームが32枚)のアトラス用アニメシートだが、アトラスを経由しない単体テクスチャとして貼っているため、ワールドのtick数を使って自前でフレームを切り替えることで元のアニメーションを再現している。
 - **一人称視点の炎オーバーレイ**：こちらはNeoForgeが用意している `RenderBlockScreenEffectEvent`（キャンセル可能）で素直に差し替えられる。プレイヤー自身が対象の場合はバニラの描画をキャンセルし、`minecraft:block/soul_fire_1` をブロックアトラス経由（`SpriteGetter`）で取得して描画する。こちらはアトラス自身のティック機構がそのまま効くため、mob側と違って自前のフレーム切り替えは不要。
 
+## 固有アビリティ (traits) の Lv システムと個別実装メモ
+
+`CrystalTraitLogic` が全トレイトの共通ロジック（Lv計算・vanillaエンチャント付与の集計）を持ち、実際の適用は用途別のフッククラス（`CrystalTraitCombatHooks`/`CrystalTraitFireHooks`/`CrystalTraitMiningHooks`/`CrystalTraitTickHooks`/`CrystalTraitProjectileHooks`）に分かれている。プレイヤー向けの一覧は [Crystals#固有アビリティ-traits](Crystals) を参照。
+
+### Lv（複数積んだときの重ね掛け）の2種類の数え方
+
+- **個数ベース**（`CrystalTraitLogic#countTrait`/`traitLevel`）：そのトレイトを持つ結晶の枚数をそのまま `maxLevel` でクランプ。効果範囲拡張（resonance/freezing/magnetism）・効果時間延長（blazing/levitation/wither）・補正強化（diamond/breezing/conduction/lifesteal/amplify）の3グループは `SCALING_MAX_LEVEL=3`、それ以外は `DEFAULT_MAX_LEVEL=1`（複数積んでも変化しない）。
+- **種類ベース**（`CrystalTraitLogic#distinctCrystalTypesWithTrait`）：golden/fools_gold専用の特例で、そのトレイトを持つ「異なる結晶アイテム」の種類数を見る（`Set<Item>` で重複除去）。同じ結晶を2〜3個積んでも上がらないが、対応する2種類（金+ブルートゴールド、黄鉄鉱+黄銅鉱）を組み合わせるとLv2になる。この理由で、両者は結晶側stats JSONで別々のtraits文字列（`golden`と`fools_gold`）を使い、`mergeLoadoutEnchantGrants`側では同じ幸運/ドロップ増加ロジックを個別に呼んで`Math.max`で合流させている。
+
+### resonance（連鎖採掘）
+
+`CrystalTraitMiningHooks#onBlockDrops`（`BlockDropsEvent`）内で、フォームごとの対象カテゴリ（ピッケル＝8種の鉱石タグOR、斧＝`BlockTags.LOGS`、シャベル/クワ＝`MINEABLE_WITH_SHOVEL`/`MINEABLE_WITH_HOE`）に一致するブロックを採掘したときだけ、半径 `Lv×1` ブロック以内の同カテゴリブロックを連鎖破壊する。
+
+- vanillaの `Level#destroyBlock` は内部で `Block.dropResources(..., ItemStack.EMPTY)` を呼ぶため、実際に使用中の道具（幸運等のエンチャント判定に必要）を渡せない。そこで同等の処理（`levelEvent`→`dropResources`→`removeBlock`→`gameEvent`）を道具付きで自前に組んだ `mineBonusBlock` を用意し、耐久消費も `tool.hurtAndBreak` で明示的に行っている（この mod の耐久値は `damageItem` が常に0を返して独自管理する仕組みのため、この経路を通しても正しく処理される）。
+- 連鎖破壊した先でも `Block.dropResources` は同じ `BlockDropsEvent` を発火するため、`onBlockDrops` が再帰的に呼ばれる。無限連鎖を防ぐため `ThreadLocal<Boolean>` の展開中フラグ（`RESONANCE_EXPANDING`）で二重展開だけを止めている（1回破壊するごとの半径探索そのものは許可するので、smelting/freezingは連鎖採掘したブロックにも正しく適用される）。
+
+### ender（旧 swap）
+
+`ProjectileImpactEvent` を購読し、着弾時の `HitResult` がブロックなら射手をエンダーパール同様にテレポート、エンティティ（`LivingEntity`）なら射手とターゲットの位置を入れ替える（`CrystalTraitProjectileHooks`）。矢等の `Projectile` はどの武器から発射されたかを保持しないため、着弾時点での射手のメイン/オフハンドの持ち物を見て判定する近似（射手が発射後に武器を持ち替えた場合はズレる）。テレポート自体は `Entity#teleportTo(x,y,z)` という同一ディメンション内限定の単純な再配置APIを使い、`ThrownEnderpearl` のような次元またぎ・ポータルクールダウン等の処理は行っていない。
+
+### sonic の弓挙動
+
+`CrystalBow#releaseUsing` は vanilla `BowItem` の実装を丸ごとポートしており（haste シジルの引き絞り速度補正のため既にそうなっていた）、sonicトレイトがあれば `timeHeld` を半分にして計算前チャージを2倍相当にし、`draw()` で矢を消費した上で通常の `shoot()` の代わりに `Warden` の `SonicBoom` ビヘイビア（ダメージ10・ノックバック計算式）を移植した `fireSonicBoom` を呼ぶ。着弾判定は `ProjectileUtil.getHitResultOnViewVector` でプレイヤーの視線方向をレイキャストする。
+
+### turtle のツール/防具にまたがる実装
+
+- ツール（採掘速度）：`aquatic` トレイトの速度ボーナス（×1.5の超過分）を、同ロードアウトに `turtle` があれば2倍にする（`CrystalTraitMiningHooks#onBreakSpeed`）。
+- アミュレット ヘルメット：`Player#turtleHelmetTick` は `Items.TURTLE_HELMET` への同一性チェックで固定されオーバーライドできないため、`AmuletStatLogic#applyWornEffects` に同じ効果（`WATER_BREATHING`, duration=200, amplifier=0, ambient/visible=false）を独自に再現する分岐を追加した。
+- アミュレット ブーツ：`AmuletStatLogic#applyGrantedEnchantments` に、FEETスロットで turtle トレイトを検出したら本物の `DEPTH_STRIDER` Lv1を合流させる分岐を追加（シジル由来の `armor_grants` と同じマップに `Math.max` で合流）。
+
+### levitation のブーツ効果
+
+NeoForgeの `IItemExtension#canWalkOnPowderedSnow(ItemStack, LivingEntity)`（デフォルトは `stack.is(Items.LEATHER_BOOTS)` の判定そのもの＝革の靴が粉雪に沈まない仕組み）を `AmuletItem` でオーバーライドし、FEETスロットで levitation トレイトを検出したら true を返すだけで実現している。専用のタグやイベントは不要。
+
 ## 既知の制限・未実装の機能
 
 - スパナ（ブロック回転）フォームは未実装
 - 結晶化槽・液晶・結晶ランタンは構想段階で、コードは一切存在しない
 - 強化システム（使用に応じて性能が min → max へ伸びる仕組み）は設計のみで未実装
-- カテゴリごとのセット効果（[Crystals](Crystals) 参照）は未実装。`category` は現状 `raw_ore` 判定にしか使われていない。traits（固有アビリティ）は `CrystalTraitLogic` 以下で実装済み（[Crystals#固有アビリティ-traits](Crystals) 参照）だが、resonance/swap の2つだけは安全な実装方法が無く未実装のまま
+- カテゴリごとのセット効果（[Crystals](Crystals) 参照）は未実装。`category` は現状 `raw_ore` 判定にしか使われていない。traits（固有アビリティ）は `CrystalTraitLogic` 以下で実装済み（[Crystals#固有アビリティ-traits](Crystals) 参照）。かつて未実装だった resonance（連鎖採掘）/swap→ender（テレポート・位置入れ替え）も実装済み
 - UIでのツール切り替え手段は「ホットキー＋ホイールスクロール」のみ実装済み。ラジアルメニュー展開や、注視ブロックに応じた自動切り替えは未実装
 - アミュレット（防具）にサバイバル用のクラフトレシピが無く、現状クリエイティブタブからしか入手できない
 - 剣の薙ぎ払い（sweep）攻撃自体はバニラの `canPerformAction` 経路で既に動作しているが、設計doc上の「短剣＋剣の連撃」はKNIFEフォームがハサミ(`CrystalShears`)に置き換わったため実質的に構想が消滅しており、未実装のまま
