@@ -160,6 +160,10 @@
 
 NeoForgeの `IItemExtension#canWalkOnPowderedSnow(ItemStack, LivingEntity)`（デフォルトは `stack.is(Items.LEATHER_BOOTS)` の判定そのもの＝革の靴が粉雪に沈まない仕組み）を `AmuletItem` でオーバーライドし、FEETスロットで levitation トレイトを検出したら true を返すだけで実現している。専用のタグやイベントは不要。
 
+### levitation の空中採掘ペナルティ無効化
+
+`Player#getDestroySpeed` は、`PlayerEvent.BreakSpeed` を発火する直前に `if (!this.onGround()) speed /= 5.0F;` という固定ペナルティを掛けている（ジャンプ中や落下中の採掘を遅くする仕様）。`CrystalTraitMiningHooks#onBreakSpeed` はこのイベントを購読しているため、既にこの除算が適用された後の値しか見えない。levitation トレイトがあり、かつ `!player.onGround()` のときは、単純にその逆数（×5.0）を掛け戻すことでこのペナルティだけを打ち消している（他の倍率・減速要因はそのまま残る）。
+
 ## 既知の制限・未実装の機能
 
 - スパナ（ブロック回転）フォームは未実装
