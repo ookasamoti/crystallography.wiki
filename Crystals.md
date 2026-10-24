@@ -18,9 +18,9 @@ stats JSON の例：
   "item": "crystallography:pink_diamond",
   "tier": 3,
   "hardness": 512,
-  "cut": { "min": 1.0, "max": 1.2 },
+  "cut": { "min": 1, "max": 1 },
   "carat": { "min": 8, "max": 12 },
-  "clarity": { "min": 8.0, "max": 9.6 },
+  "clarity": { "min": 8.0, "max": 8.0 },
   "category": "jewel",
   "traits": [ "diamond", "pinky" ],
   "crack_result": { "item": "minecraft:diamond", "count": 1 },
@@ -30,18 +30,16 @@ stats JSON の例：
 
 ## ステータス値の対応（実装）
 
-下表の値は base 値で、stats JSON では次のレンジに展開される（ツール性能への寄与も併記）。
-
-| base 値 | stats JSON でのレンジ | ツール性能への寄与 |
+| base 値 | stats JSON での値 | ツール性能への寄与 |
 |---|---|---|
 | durability | `hardness`（整数・固定） | 3結晶の合計がツール耐久に加算（`tier*128 + Σhardness`） |
-| damage | `cut { min: 表/3, max: 表×0.4 }` | 3結晶の合計がツール攻撃力（満強化で表×1.2） |
-| speed | `clarity { min: 表, max: 表×1.2 }` | 3結晶の平均がツール採掘速度（満強化で表×1.2） |
-| max enchantment | `carat { min: 表−4, max: 表 }`（整数・強化不可） | 結晶ごとのシジル予算 |
+| damage | `cut`（固定値） | 3結晶の合計がツール攻撃力 |
+| speed | `clarity`（固定値） | 3結晶の平均がツール採掘速度 |
+| max enchantment | `carat { min: 表−4, max: 表 }`（整数・強化不可、レンジのまま） | 結晶ごとのシジル予算 |
 | color | 着色 `#RRGGBB`（下表 color 列） | — |
 | mining level | `tier`（整数） | — |
 
-> **強化システム**（使用に応じて speed/damage が max へ成長する仕組み）は未実装。レンジは base(min)/cap(max) として用意済み。
+> **強化システム**（使用に応じて speed/damage が max へ成長する仕組み）は未実装のため、`cut`/`clarity` は `min`/`max` を同値にして個体差のランダム幅を廃止した（`carat` は未強化のままレンジ表記を維持）。
 
 ## 結晶一覧
 
@@ -50,35 +48,35 @@ stats JSON の例：
 | [銅鉱石](Raw-Copper)<br>`raw_copper` | metal, copper, raw_ore | 0.3 | 1 | 4 | 1 |
 | [鉄鉱石](Raw-Iron)<br>`raw_iron` | metal, iron, raw_ore | 0.6 | 1 | 5 | 1 |
 | [金鉱石](Raw-Gold)<br>`raw_gold` | metal, gold, raw_ore | 0.2 | 1 | 10 | 1 |
-| [黄銅鉱](Chalcopyrite)<br>`chalcopyrite` | metal | 0.3 - 0.5 | 4 - 8 | 5 - 6 | 1 |
-| [磁鉄鉱](Magnetite)<br>`magnetite` | metal | 0.6 - 0.8 | 5 - 9 | 6 - 7.2 | 2 |
-| [黄鉄鉱](Pyrite)<br>`pyrite` | metal | 0.6 - 0.8 | 7 - 11 | 6 - 7.2 | 2 |
-| [石炭](Anthracite)<br>`anthracite` | stone | 0.2 - 0.5 | 4 - 8 | 4 - 4.8 | 0 |
-| [金](Gold)<br>`gold` | metal | 0.2 - 0.4 | 9 - 13 | 12 - 14.4 | 0 |
-| [ブルートゴールド](Brute-Gold)<br>`brute_gold` | metal | 1 - 1.4 | 9 - 13 | 12 - 14.4 | 0 |
-| [青氷結晶](Blue-Ice-Crystal)<br>`blue_ice_crystal` | crystal | 0.4 - 0.7 | 5 - 9 | 4 - 4.8 | 0 |
-| [プリズマリンクリスタル](Prismarine-Crystal)<br>`prismarine_crystal` | crystal | 0.5 - 0.8 | 7 - 11 | 5 - 6 | 2 |
-| [レッドストーン](Redstone)<br>`redstone` | stone | 0.6 - 0.9 | 7 - 11 | 6 - 7.2 | 2 |
-| [ラピスラズリ](Lapis-Lazuli)<br>`lapis_lazuli` | jewel | 0.2 - 0.4 | 8 - 12 | 5 - 6 | 1 |
-| [アメジスト](Amethyst)<br>`amethyst` | quartz | 0.2 - 0.5 | 7 - 11 | 4 - 4.8 | 1 |
-| [ダイヤモンド](Diamond)<br>`diamond` | jewel | 1 - 1.2 | 8 - 12 | 8 - 9.6 | 3 |
-| [ピンクダイヤモンド](Pink-Diamond)<br>`pink_diamond` | jewel | 1 - 1.2 | 8 - 12 | 8 - 9.6 | 3 |
-| [ブラックダイヤモンド](Black-Diamond)<br>`black_diamond` | jewel | 1.1 - 1.3 | 8 - 12 | 8 - 9.6 | 4 |
-| [エメラルド](Emerald)<br>`emerald` | jewel | 0.8 - 1.2 | 8 - 12 | 8 - 9.6 | 3 |
-| [トラピッチェエメラルド](Trapiche-Emerald)<br>`trapiche_emerald` | jewel | 1 - 1.2 | 8 - 12 | 8 - 9.6 | 3 |
-| [ネザークォーツ](Nether-Quartz)<br>`nether_quartz` | quartz | 0.8 - 1.1 | 6 - 10 | 6 - 7.2 | 2 |
-| [グロウストーン](Glowstone)<br>`glowstone` | stone | 0.2 - 0.6 | 5 - 9 | 7 - 8.4 | 1 |
-| [ウィザーローズクォーツ](Wither-Rose-Quartz)<br>`wither_rose_quartz` | quartz | 1.3 - 1.6 | 9 - 13 | 10 - 12 | 4 |
-| [ブレイズクリスタル](Blaze-Crystal)<br>`blaze_crystal` | crystal | 0.4 - 0.8 | 5 - 9 | 7 - 8.4 | 2 |
-| [ブリーズクリスタル](Breeze-Crystal)<br>`breeze_crystal` | crystal | 0.4 - 0.8 | 5 - 9 | 7 - 8.4 | 2 |
-| [エンドクリスタル](End-Crystal)<br>`end_crystal` | crystal | 0.5 - 0.8 | 6 - 10 | 9 - 10.8 | 3 |
-| [エンダーパール](Ender-Pearl)<br>`ender_pearl` | pearl | 0.3 - 0.7 | 6 - 10 | 5 - 6 | 1 |
-| [シュルカーパール](Shulker-Pearl)<br>`shulker_pearl` | pearl | 0.5 - 0.8 | 9 - 13 | 7 - 8.4 | 2 |
-| [黒曜石](Obsidian)<br>`obsidian` | stone | 0.9 - 1.1 | 5 - 9 | 8 - 9.6 | 4 |
-| [黒曜石の涙](Obsidian-Tear)<br>`obsidian_tear` | stone | 1 - 1.2 | 7 - 11 | 8 - 9.6 | 4 |
-| [振管石(ソナーシャード)](Sonar-Shard)<br>`sonar_shard` | stone | 1.1 - 1.6 | 9 - 13 | 11 - 13.2 | 4 |
-| [トライコア](Trident-Core)<br>`trident_core` | pearl | 1.1 - 1.4 | 10 - 14 | 8 - 9.6 | 3 |
-| [ヘビーコア](Heavy-Core)<br>`heavy_core` | pearl | 1.3 - 1.6 | 10 - 14 | 8 - 9.6 | 4 |
+| [黄銅鉱](Chalcopyrite)<br>`chalcopyrite` | metal | 0.3 | 4 - 8 | 5 | 1 |
+| [磁鉄鉱](Magnetite)<br>`magnetite` | metal | 0.6 | 5 - 9 | 6 | 2 |
+| [黄鉄鉱](Pyrite)<br>`pyrite` | metal | 0.6 | 7 - 11 | 6 | 2 |
+| [石炭](Anthracite)<br>`anthracite` | stone | 0.2 | 4 - 8 | 4 | 0 |
+| [金](Gold)<br>`gold` | metal | 0.2 | 9 - 13 | 12 | 0 |
+| [ブルートゴールド](Brute-Gold)<br>`brute_gold` | metal | 1 | 9 - 13 | 12 | 0 |
+| [青氷結晶](Blue-Ice-Crystal)<br>`blue_ice_crystal` | crystal | 0.4 | 5 - 9 | 4 | 0 |
+| [プリズマリンクリスタル](Prismarine-Crystal)<br>`prismarine_crystal` | crystal | 0.5 | 7 - 11 | 5 | 2 |
+| [レッドストーン](Redstone)<br>`redstone` | stone | 0.6 | 7 - 11 | 6 | 2 |
+| [ラピスラズリ](Lapis-Lazuli)<br>`lapis_lazuli` | jewel | 0.2 | 8 - 12 | 5 | 1 |
+| [アメジスト](Amethyst)<br>`amethyst` | quartz | 0.2 | 7 - 11 | 4 | 1 |
+| [ダイヤモンド](Diamond)<br>`diamond` | jewel | 1 | 8 - 12 | 8 | 3 |
+| [ピンクダイヤモンド](Pink-Diamond)<br>`pink_diamond` | jewel | 1 | 8 - 12 | 8 | 3 |
+| [ブラックダイヤモンド](Black-Diamond)<br>`black_diamond` | jewel | 1.1 | 8 - 12 | 8 | 4 |
+| [エメラルド](Emerald)<br>`emerald` | jewel | 0.8 | 8 - 12 | 8 | 3 |
+| [トラピッチェエメラルド](Trapiche-Emerald)<br>`trapiche_emerald` | jewel | 1 | 8 - 12 | 8 | 3 |
+| [ネザークォーツ](Nether-Quartz)<br>`nether_quartz` | quartz | 0.8 | 6 - 10 | 6 | 2 |
+| [グロウストーン](Glowstone)<br>`glowstone` | stone | 0.2 | 5 - 9 | 7 | 1 |
+| [ウィザーローズクォーツ](Wither-Rose-Quartz)<br>`wither_rose_quartz` | quartz | 1.3 | 9 - 13 | 10 | 4 |
+| [ブレイズクリスタル](Blaze-Crystal)<br>`blaze_crystal` | crystal | 0.4 | 5 - 9 | 7 | 2 |
+| [ブリーズクリスタル](Breeze-Crystal)<br>`breeze_crystal` | crystal | 0.4 | 5 - 9 | 7 | 2 |
+| [エンドクリスタル](End-Crystal)<br>`end_crystal` | crystal | 0.5 | 6 - 10 | 9 | 3 |
+| [エンダーパール](Ender-Pearl)<br>`ender_pearl` | pearl | 0.3 | 6 - 10 | 5 | 1 |
+| [シュルカーパール](Shulker-Pearl)<br>`shulker_pearl` | pearl | 0.5 | 9 - 13 | 7 | 2 |
+| [黒曜石](Obsidian)<br>`obsidian` | stone | 0.9 | 5 - 9 | 8 | 4 |
+| [黒曜石の涙](Obsidian-Tear)<br>`obsidian_tear` | stone | 1 | 7 - 11 | 8 | 4 |
+| [振管石(ソナーシャード)](Sonar-Shard)<br>`sonar_shard` | stone | 1.1 | 9 - 13 | 11 | 4 |
+| [トライコア](Trident-Core)<br>`trident_core` | pearl | 1.1 | 10 - 14 | 8 | 3 |
+| [ヘビーコア](Heavy-Core)<br>`heavy_core` | pearl | 1.3 | 10 - 14 | 8 | 4 |
 
 ## カテゴリ（セット効果）
 
